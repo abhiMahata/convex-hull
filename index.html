@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convex Hull — Quickhull D&C</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+            <div class="badge">A Quickhull (Divide & Conquer) visualization</div>
+            <h1>Convex Hull Visualizer</h1>
+            <p class="subtitle">Interactive Quickhull algorithm visualizing geometric boundaries and point elimination</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn btn-green" onclick="runInstant()">
+                Compute
+            </button>
+            <button class="btn btn-blue" onclick="runAnimated()">
+                Animate
+            </button>
+            <button class="btn btn-sm" onclick="generateRandom()">Random</button>
+            <input type="number" class="count-input" id="pointCount" value="15" min="3" max="50"
+                title="Number of random points">
+            <div class="select-wrap">
+                <label>Shapes:</label>
+                <select id="shapeSelect" onchange="if(this.value){ generatePreset(this.value); this.value=''; }">
+                    <option value="" disabled selected>Presets...</option>
+                    <option value="circle">Circle</option>
+                    <option value="triangle">Triangle</option>
+                    <option value="star">Star</option>
+                </select>
+            </div>
+            <button class="btn btn-sm" onclick="clearAll()">Clear</button>
+            <div class="speed-wrap">
+                <label>Speed</label>
+                <select id="speedSelect">
+                    <!-- Added super slow option -->
+                    <option value="1500">Super Slow</option>
+                    <option value="800">Slow</option>
+                    <option value="350" selected>Normal</option>
+                    <option value="120">Fast</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Main Grid: Left (Canvas + Stats/Stack) + Right (Steps Log) -->
+        <div class="main-grid">
+
+            <!-- Left Column -->
+            <div class="left-col">
+                <!-- Canvas -->
+                <div class="card canvas-card">
+                    <div class="card-title">Coordinate Plane</div>
+                    <div class="canvas-wrap">
+                        <canvas id="hullCanvas"></canvas>
+                        <div class="canvas-hint">Click anywhere to add points</div>
+                    </div>
+                </div>
+
+                <!-- Stats & Stack -->
+                <div class="stats-stack-row">
+                    <!-- Stats -->
+                    <div class="card flex-1">
+                        <div class="card-title">Stat</div>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-val" id="statPoints">0</div>
+                                <div class="stat-lbl">Total Points</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-val" id="statHull">—</div>
+                                <div class="stat-lbl">Hull Vertices</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-val" id="statInterior">—</div>
+                                <div class="stat-lbl">Interior Points</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-val" id="statSteps">—</div>
+                                <div class="stat-lbl">Algorithm Steps</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stack -->
+                    <div class="card flex-1">
+                        <div class="card-title">Current Hull</div>
+                        <div class="stack-display" id="stackDisplay">
+                            <span style="color:var(--text-muted); font-size:0.75rem;">Empty</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Step-by-Step Logic rendered beside the canvas -->
+            <div class="right-col">
+                <div class="card" style="height:100%; display:flex; flex-direction:column;">
+                    <div class="card-title">Step-by-Step Logic</div>
+                    <div class="steps-list" id="stepsList" style="flex:1;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theory Section -->
+        <div class="theory-grid">
+            <div class="card">
+                <div class="card-title">What is a Convex Hull?</div>
+                <div class="algo-card">
+                    <h3>Definition</h3>
+                    <p>The <strong>convex hull</strong> of a set of points is the <em>smallest convex polygon</em> that
+                        contains all the points.</p>
+
+                    
+                    <div class="simple-quote">
+                        A polygon is <strong>convex</strong> if for any two points inside it, the line segment joining
+                        them lies entirely within the polygon.
+                    </div>
+
+                    <h3>Properties</h3>
+                    <ul>
+                        <li>All vertices of the hull are points from the original set</li>
+                        <li>Points inside the hull are called <strong>interior points</strong></li>
+                        <li>The hull can have at most "n" vertices (when all points are on the boundary)</li>
+                        <li>The vertices appear in <strong>counter-clockwise</strong> order</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Quickhull Algorithm</div>
+                <div class="algo-card">
+                    <h3>Algorithm Steps</h3>
+                    <ol>
+                        <li><strong>Find Extremes:</strong> Find the leftmost and rightmost points in the set. The line connecting them divides the points into two subsets (upper and lower).</li>
+                        <li><strong>Find Farthest Point:</strong> For a given line segment and its subset of points, find the point farthest from the line. This point is guaranteed to be on the hull.</li>
+                        <li><strong>Form Triangle:</strong> The new point forms a triangle with the line segment. Any points inside this triangle cannot be on the hull and are permanently discarded.</li>
+                        <li><strong>Divide and Conquer:</strong> The new point creates two new line segments covering the remaining points. Recursively apply the process to the points outside these new segments.</li>
+                    </ol>
+
+                    <div class="simple-quote">
+                        Simplicity in Action:<br>
+                        This approach "inflates" a triangle outward, discarding interior points rapidly. It is the geometric equivalent of the Quicksort algorithm!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Convex Hull Visualizer &mdash; Quickhull (Divide & Conquer)
+        </div>
+    </div>
+
+    <script src="convex_hull.js"></script>
+
+</body>
+
+</html>
