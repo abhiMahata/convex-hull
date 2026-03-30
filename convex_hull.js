@@ -1,4 +1,4 @@
-// ━━━━━━━━━━━━━━━━━ STATE ━━━━━━━━━━━━━━━━━
+//statedesc
 
 let points = [];
 let hullIndices = [];
@@ -9,26 +9,26 @@ const DPR = window.devicePixelRatio || 1;
 
 // Minimalist Theme Colors
 const COLORS = {
-    bg:         '#222222',
-    gridLine:   'rgba(255, 255, 255, 0.04)',
-    axisLine:   'rgba(255, 255, 255, 0.15)',
-    axisText:   'rgba(255, 255, 255, 0.25)',
-    point:      '#dce6f0',
-    pivot:      '#facc15',
-    hull:       '#4ade80',
-    hullFill:   'rgba(74, 222, 128, 0.08)',
-    triangle:   '#60a5fa',
+    bg: '#222222',
+    gridLine: 'rgba(255, 255, 255, 0.04)',
+    axisLine: 'rgba(255, 255, 255, 0.15)',
+    axisText: 'rgba(255, 255, 255, 0.25)',
+    point: '#dce6f0',
+    pivot: '#facc15',
+    hull: '#4ade80',
+    hullFill: 'rgba(74, 222, 128, 0.08)',
+    triangle: '#60a5fa',
     triangleFill: 'rgba(96, 165, 250, 0.1)',
-    scanning:   '#f97316',
-    rejected:   '#f87171',
-    text:       '#a0a0a0',
-    candidate:  'rgba(255, 255, 255, 0.2)',
+    scanning: '#f97316',
+    rejected: '#f87171',
+    text: '#a0a0a0',
+    candidate: 'rgba(255, 255, 255, 0.2)',
 };
 
 const POINT_R = 5;
 const PIVOT_R = 6;
 
-// ━━━━━━━━━━━━━━━━━ INIT ━━━━━━━━━━━━━━━━━
+//innit
 
 window.addEventListener('DOMContentLoaded', () => {
     canvas = document.getElementById('hullCanvas');
@@ -51,7 +51,7 @@ function resizeCanvas() {
     drawScene();
 }
 
-// ━━━━━━━━━━━━━━━━━ GEOMETRY ━━━━━━━━━━━━━━━━━
+//jiometry
 
 /** Cross product of vectors OA and OB.
  *  In standard math coords: >0 = CCW.  In canvas (y-down): <0 = CCW.
@@ -65,7 +65,7 @@ function calcDist(O, A, B) {
     return Math.abs(cross(O, A, B));
 }
 
-// ━━━━━━━━━━━━━━━━━ QUICKHULL (DIVIDE & CONQUER) ━━━━━━━━━━━━━━━━━
+//quickhull logic
 
 function quickHull(pts) {
     const n = pts.length;
@@ -135,11 +135,11 @@ function quickHull(pts) {
             // The region outside P1->C
             if (cross(pts[p1], pts[C], pts[p]) > 1e-9) {
                 s11.push(p);
-            } 
+            }
             // The region outside C->P2
             else if (cross(pts[C], pts[p2], pts[p]) > 1e-9) {
                 s12.push(p);
-            } 
+            }
             // Inside the triangle (or collinear to bounding segments without being extreme)
             else {
                 discarded.push(p);
@@ -180,7 +180,7 @@ function quickHull(pts) {
 }
 
 
-// ━━━━━━━━━━━━━━━━━ DRAWING ━━━━━━━━━━━━━━━━━
+//drawing lojik
 
 function drawScene(highlight = {}) {
     ctx.clearRect(0, 0, canvasW, canvasH);
@@ -261,7 +261,7 @@ function drawScene(highlight = {}) {
         let r = POINT_R;
 
         if (group1 && group1.includes(i)) {
-            color = COLORS.triangle; 
+            color = COLORS.triangle;
         }
         if (group2 && group2.includes(i)) {
             color = '#c084fc'; // Purple for set 2
@@ -293,7 +293,7 @@ function drawScene(highlight = {}) {
 
 function drawGrid() {
     const step = 50;
-    
+
     // Draw minor grid lines
     ctx.strokeStyle = COLORS.gridLine;
     ctx.lineWidth = 1;
@@ -303,35 +303,35 @@ function drawGrid() {
     for (let y = step; y < canvasH; y += step) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasW, y); ctx.stroke();
     }
-    
+
     // Draw axes (X top, Y left)
     ctx.strokeStyle = COLORS.axisLine;
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(canvasW, 0); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, canvasH); ctx.stroke();
-    
+
     // Draw coordinate plane markings (Ruler-style)
     ctx.fillStyle = COLORS.axisText;
     ctx.font = "9px monospace";
     ctx.textAlign = 'center';
-    
+
     for (let x = step; x < canvasW; x += step) {
         ctx.fillText(x, x, 14);
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 4); ctx.stroke(); // X tick
     }
-    
+
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     for (let y = step; y < canvasH; y += step) {
         ctx.fillText(y, 6, y);
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(4, y); ctx.stroke(); // Y tick
     }
-    
+
     ctx.fillText("0,0", 6, 12);
     ctx.textBaseline = 'alphabetic'; // reset
 }
 
-// ━━━━━━━━━━━━━━━━━ UI UPDATES ━━━━━━━━━━━━━━━━━
+//ui
 
 function updateStack(stackIndices) {
     const container = document.getElementById('stackDisplay');
@@ -379,19 +379,19 @@ function clearSteps() {
     document.getElementById('stepsList').innerHTML = '';
 }
 
-// ━━━━━━━━━━━━━━━━━ ACTIONS ━━━━━━━━━━━━━━━━━
+//actions
 
 function onCanvasClick(e) {
     if (animId) return; // don't add during animation
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
+
     // Clamp to canvas margin
     const mx = 30;
     const px = Math.max(mx, Math.min(canvasW - mx, x));
     const py = Math.max(mx, Math.min(canvasH - mx, y));
-    
+
     points.push({ x: px, y: py });
     hullIndices = [];
     drawScene();
